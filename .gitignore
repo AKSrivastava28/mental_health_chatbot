@@ -1,0 +1,11 @@
+@" 
+venv/
+final_model/
+__pycache__/
+*.pyc
+.env
+.ipynb_checkpoints/
+.DS_Store
+"@ | Out-File -Encoding utf8 .gitignore
+
+Set-Content -Path README.md -Value "# mental_health_chatbot"
