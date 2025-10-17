@@ -7,6 +7,7 @@ Short description
 This repository contains a small project for fine-tuning a DialoGPT-style conversational model on a set of mental-health oriented intents and running a local chat interface. It includes:
 
 - `train.py` — prepares data from `intents.json`, fine-tunes `microsoft/DialoGPT-medium`, and saves a local `final_model`.
+- `train.py` — prepares data from `train.csv`, fine-tunes `microsoft/DialoGPT-medium`, and saves a local `final_model`.
 - `script.py` — a lightweight interactive chat runner that loads the fine-tuned model from `final_model/` and provides a REPL-style chat.
 - `intents.json` — the conversational data (intents, patterns, and responses) used for fine-tuning.
 - `final_model/` — (not tracked) directory where the trained model artifacts live.
@@ -35,7 +36,7 @@ pip install transformers datasets torch pandas
 python train.py
 ```
 
-This will read `intents.json`, create training examples, fine-tune DialoGPT-medium and write the final model to `./dialogpt_mental_health_finetuned/final_model`.
+This will read `train.csv`, create training examples, fine-tune DialoGPT-medium and write the final model to `./dialogpt_mental_health_finetuned/final_model`.
 
 4. Run the chat script (after you have a model in `final_model`):
 
@@ -45,27 +46,19 @@ python script.py
 
 Type messages at the `You:` prompt. To exit, type `quit`, `exit` or `bye`.
 
-Example `intents.json` entry
-----------------------------
+Example `train.csv` format
+--------------------------
 
-Here is an example of how each intent block should look in `intents.json`:
+This project uses `train.csv` as the training source. A minimal, recommended CSV layout is two columns: `input` and `response` (headers included). Example:
 
-```json
-{
-	"intents": [
-		{
-			"tag": "greeting",
-			"patterns": ["hi", "hello", "good morning"],
-			"responses": ["Hello — how can I help?", "Hi there, what's on your mind?"]
-		},
-		{
-			"tag": "anxiety_help",
-			"patterns": ["I'm anxious", "I feel nervous"],
-			"responses": ["Try a grounding exercise: 5-4-3-2-1.", "Breathe slowly: 4 in, 4 hold, 4 out."]
-		}
-	]
-}
+```csv
+input,response
+"hi","Hello — how can I help?"
+"I'm anxious","Try a grounding exercise: 5-4-3-2-1."
+"I feel nervous","Breathe slowly: 4 in, 4 hold, 4 out."
 ```
+
+When `train.py` processes `train.csv` it should create paired conversational examples (prompt -> reply) and tokenize them for causal language model fine-tuning.
 
 Git and large files
 -------------------
@@ -83,7 +76,7 @@ __pycache__/
 - If you already initialized git but haven't committed, use:
 
 ```powershell
-git add .gitignore README.md train.py script.py intents.json
+git add .gitignore README.md train.py script.py train.csv
 git commit -m "Initial commit"
 git branch -M main
 git remote add origin <your-repo-url>
@@ -102,6 +95,20 @@ Troubleshooting
 
 - If `git push` fails with "src refspec main does not match any":
 	- Create an initial commit first: `git add` and `git commit -m "Initial commit"`, then `git branch -M main` and `git push -u origin main`.
+
+	- If the remote already contains commits (for example you created the repository on GitHub with a README), fetch and rebase before pushing:
+
+```powershell
+git fetch origin
+git pull --rebase origin main
+git push -u origin main
+```
+
+	- If the remote rejects the push as non-fast-forward and you are sure you want to overwrite the remote, you can force-push (use with caution):
+
+```powershell
+git push -u origin main --force
+```
 
 Contact / next steps
 --------------------
